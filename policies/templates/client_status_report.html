@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Client Status Report</h1>
+</div>
+
+<div class="card">
+    <a class="button" href="{% url 'client_status_report' %}">All Clients</a>
+    <a class="button" href="{% url 'client_status_report' %}?status=Active">Active</a>
+    <a class="button" href="{% url 'client_status_report' %}?status=Active%20-%20Waiting%20Period">Waiting Period</a>
+    <a class="button" href="{% url 'client_status_report' %}?status=Lapsed">Lapsed</a>
+    <a class="button" href="{% url 'client_status_report' %}?status=Cancelled">Cancelled</a>
+</div>
+
+<div class="card">
+    <p><strong>Active Clients:</strong> {{ active_count }}</p>
+    <p><strong>Lapsed Clients:</strong> {{ lapsed_count }}</p>
+    <p><strong>Cancelled Clients:</strong> {{ cancelled_count }}</p>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Sales Agent</th>
+        <th>Status</th>
+        <th>Latest Payment</th>
+        <th>Action</th>
+    </tr>
+
+    {% for item in client_data %}
+    <tr>
+        <td>{{ item.client.name }}</td>
+        <td>{{ item.client.phone }}</td>
+        <td>
+            {% if item.client.agent %}
+                {{ item.client.agent.name }}
+            {% else %}
+                No Agent
+            {% endif %}
+        </td>
+        <td>
+            <span class="status-badge {{ item.client.policy_status_badge_class }}">
+                {{ item.status }}
+            </span>
+        </td>
+        <td>
+            {% if item.client.latest_payment %}
+                {{ item.client.latest_payment.payment_date }}
+            {% else %}
+                No payments
+            {% endif %}
+        </td>
+        <td>
+            <a href="{% url 'client_profile' item.client.id %}">Profile</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No clients found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

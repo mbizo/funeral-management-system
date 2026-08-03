@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Backup Data</h1>
+    <p>Download CSV copies of the main business data tables. These files can be opened in Excel.</p>
+    <p><strong>Important:</strong> CSV exports are not a full system backup. Copy the database file <code>db.sqlite3</code> regularly and store it somewhere safe.</p>
+    <p>This page is for staff/admin users only.</p>
+</div>
+
+<table>
+    <tr>
+        <th>Data</th>
+        <th>Description</th>
+        <th>Export</th>
+    </tr>
+    <tr>
+        <td>Clients</td>
+        <td>Client personal, policy, group, agent, and premium details.</td>
+        <td><a href="{% url 'backup_clients_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Policy Members</td>
+        <td>Spouses, children, dependents, and service status.</td>
+        <td><a href="{% url 'backup_policy_members_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Premium Payments</td>
+        <td>All premium payment records, PaymentID values, receipts, commissions, and batch links.</td>
+        <td><a href="{% url 'backup_premium_payments_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Funeral Cases</td>
+        <td>Claims/service records and funeral case notes.</td>
+        <td><a href="{% url 'backup_funeral_cases_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Sales Agents</td>
+        <td>Sales agent contact list.</td>
+        <td><a href="{% url 'backup_sales_agents_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Client Groups</td>
+        <td>Workplaces, associations, and other client groups.</td>
+        <td><a href="{% url 'backup_client_groups_csv' %}">Export CSV</a></td>
+    </tr>
+    <tr>
+        <td>Bulk Payment Batches</td>
+        <td>Stop-order batch payments, received amounts, allocations, and variances.</td>
+        <td><a href="{% url 'backup_bulk_payment_batches_csv' %}">Export CSV</a></td>
+    </tr>
+</table>
+
+{% endblock %}

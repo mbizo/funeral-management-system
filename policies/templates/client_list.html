@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Clients</h1>
+
+    <a class="button" href="/clients/new/">
+        Add New Client
+    </a>
+</div>
+
+<div class="card">
+    <form method="GET">
+        <label>Search:</label>
+        <input type="text" name="search" placeholder="Client name or phone" value="{{ search }}">
+
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>{{ group.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Sales Agent:</label>
+        <select name="agent">
+            <option value="">All Agents</option>
+            {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if agent_id == agent.id|stringformat:"s" %}selected{% endif %}>{{ agent.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Policy Status:</label>
+        <select name="policy_status">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if policy_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filter</button>
+        <a href="/clients/">Clear</a>
+    </form>
+</div>
+
+<br><br>
+
+<table border="1">
+    <tr>
+        <th>Client Name</th>
+        <th>Phone</th>
+        <th>Group</th>
+        <th>Sales Agent</th>
+        <th>Policy Status</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for client in clients %}
+    <tr>
+        <td>{{ client.name }}</td>
+        <td>{{ client.phone }}</td>
+        <td>
+            {% if client.group %}
+                <a href="{% url 'client_group_detail' client.group.id %}">{{ client.group.name }}</a>
+            {% else %}
+                No Group
+            {% endif %}
+        </td>
+        <td>
+            {% if client.agent %}
+                {{ client.agent.name }}
+            {% else %}
+                No Agent
+            {% endif %}
+        </td>
+        <td>
+            <span class="status-badge {{ client.policy_status_badge_class }}">
+                {{ client.policy_status }}
+            </span>
+        </td>
+        <td>
+            <a href="/clients/{{ client.id }}/cases/">View Cases</a>
+            <a href="{% url 'client_update' client.id %}">Edit</a>
+            <a href="/clients/delete/{{ client.id }}/">Delete</a>
+            <a href="{% url 'client_profile' client.id %}">Profile</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No clients found</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="/cases/">View Funeral Cases</a>
+
+</div>
+
+{% endblock %}

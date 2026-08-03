@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Premium Payment Receipt - PAY-{{ payment.id|stringformat:"06d" }}</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #111827;
+            background: white;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .receipt {
+            max-width: 720px;
+            margin: 30px auto;
+            padding: 40px;
+            background: white;
+            border: 1px solid #d1d5db;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: left;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+        }
+
+        .receipt-number {
+            text-align: right;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 28px;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .amount {
+            margin: 30px 0;
+            padding: 18px;
+            border: 1px solid #111827;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .signature {
+            margin-top: 60px;
+            width: 55%;
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+        }
+
+        .company-document-header {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .company-logo {
+            max-width: 96px;
+            max-height: 72px;
+            object-fit: contain;
+        }
+
+        .company-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .company-contact {
+            margin-top: 5px;
+            color: #4b5563;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .document-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .document-footer-note {
+            border-top: 1px solid #d1d5db;
+            margin-top: 26px;
+            padding-top: 12px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        .print-actions {
+            max-width: 720px;
+            margin: 24px auto 0;
+            text-align: right;
+        }
+
+        .print-instructions {
+            margin: 0 0 10px;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        button,
+        .print-actions a {
+            display: inline-block;
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .print-actions a {
+            margin-left: 8px;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 10px 14px;
+            border-radius: 4px;
+        }
+
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .print-actions {
+                display: none;
+            }
+
+            .receipt {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-actions">
+    <p class="print-instructions">Use Print / Save as PDF, then choose Save as PDF in your browser print dialog.</p>
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <a href="{% url 'client_profile' payment.client.id %}">Back to Client Profile</a>
+</div>
+
+<div class="receipt">
+    {% include 'includes/company_header.html' with document_title="Premium Payment Receipt" %}
+
+    <div class="receipt-number">
+        PaymentID: PAY-{{ payment.id|stringformat:"06d" }}
+        {% if payment.manual_receipt_number %}
+            <br>
+            Receipt Number: {{ payment.manual_receipt_number }}
+        {% endif %}
+    </div>
+
+    <div class="details">
+        <div><span class="label">Client Full Name:</span> {{ payment.client.name }}</div>
+        <div><span class="label">Phone:</span> {{ payment.client.phone }}</div>
+        <div><span class="label">ID Number:</span> {{ payment.client.id_number }}</div>
+        {% if payment.client.address %}
+            <div><span class="label">Address:</span> {{ payment.client.address }}</div>
+        {% endif %}
+        <div>
+            <span class="label">Client/Payment Group:</span>
+            {% if payment.client.group %}{{ payment.client.group.name }}{% else %}No Group{% endif %}
+        </div>
+        <div><span class="label">Payment Month:</span> {{ payment.month_number }}</div>
+        <div><span class="label">Payment Year:</span> {{ payment.payment_date|date:"Y" }}</div>
+        <div><span class="label">Payment Date:</span> {{ payment.payment_date }}</div>
+        <div><span class="label">Date Printed:</span> {{ date_printed }}</div>
+    </div>
+
+    <div class="amount">
+        Amount Paid: {{ payment.amount }}
+    </div>
+
+    {% if company_profile.footer_note %}
+        <div class="document-footer-note">{{ company_profile.footer_note }}</div>
+    {% endif %}
+
+    <div class="signature">
+        Received By / Signature
+    </div>
+</div>
+
+</body>
+</html>

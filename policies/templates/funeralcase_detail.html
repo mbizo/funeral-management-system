@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Claim Review</h1>
+    <p><a href="{% url 'funeralcase_list' %}">Back to Funeral Cases</a></p>
+</div>
+
+<div class="card">
+    <h2>Claim Details</h2>
+    <p><strong>Client:</strong> <a href="{% url 'client_profile' case.client.id %}">{{ case.client.name }}</a></p>
+    <p><strong>Person Served / Deceased:</strong> {{ case.deceased_name }}</p>
+    <p><strong>Policy Member:</strong> {% if case.policy_member %}{{ case.policy_member.full_name }} - {{ case.policy_member.relationship }}{% else %}Main client / policyholder{% endif %}</p>
+    <p><strong>Client Policy Status:</strong>
+        <span class="status-badge {{ case.client.policy_status_badge_class }}">
+            {{ case.client.policy_status }}
+        </span>
+    </p>
+    <p><strong>Current Claim Status:</strong>
+        <span class="status-badge {{ case.status_badge_class }}">
+            {{ case.status }}
+        </span>
+    </p>
+    <p><strong>Date of Death:</strong> {{ case.date_of_death }}</p>
+    <p><strong>Service Date:</strong> {% if case.service_date %}{{ case.service_date }}{% else %}Not scheduled{% endif %}</p>
+    <p><strong>Service Location:</strong> {% if case.service_location %}{{ case.service_location }}{% else %}Not set{% endif %}</p>
+    <p><strong>Notes:</strong> {% if case.notes %}{{ case.notes }}{% else %}-{% endif %}</p>
+    {% if case.rejection_reason %}
+        <p><strong>Rejection Reason:</strong> {{ case.rejection_reason }}</p>
+    {% endif %}
+    {% if case.approved_at %}
+        <p><strong>Approved At:</strong> {{ case.approved_at }}</p>
+    {% endif %}
+    {% if case.served_at %}
+        <p><strong>Served At:</strong> {{ case.served_at }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Policy Benefits</h2>
+    {% if case.client.policy_type %}
+        <p><strong>Plan:</strong> {{ case.client.policy_type.plan_group }} - {{ case.client.policy_type.name }}</p>
+        <p><strong>Casket:</strong> {{ case.client.policy_type.casket_type }}</p>
+        <p><strong>Food Allowance:</strong> {{ case.client.policy_type.food_allowance }}</p>
+        <p><strong>Grocery Allowance:</strong> {{ case.client.policy_type.grocery_allowance }}</p>
+        <p><strong>Mourners Transport:</strong> {% if case.client.policy_type.includes_mourners_bus %}Included{% else %}Not included{% endif %}</p>
+        <p><strong>Transport Benefit:</strong> {% if case.client.policy_type.transport_benefit %}{{ case.client.policy_type.transport_benefit }}{% else %}-{% endif %}</p>
+        <p><strong>Sum Assured:</strong> {{ case.client.policy_type.sum_assured }}</p>
+        <p><strong>Waiting Period Days:</strong> {{ case.client.policy_type.waiting_period_days }}</p>
+        <p><strong>Maximum Dependents:</strong> {{ case.client.policy_type.max_dependents }}</p>
+        {% if case.client.policy_type.service_package %}
+            <p><strong>Service Package:</strong> {{ case.client.policy_type.service_package }}</p>
+        {% endif %}
+        {% if case.client.policy_type.notes %}
+            <p><strong>Benefit Notes:</strong> {{ case.client.policy_type.notes }}</p>
+        {% endif %}
+    {% else %}
+        <p>No policy package selected for this client.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Eligibility</h2>
+    <p>
+        {% if current_eligibility.eligible %}
+            <span class="paid">Eligible</span>
+        {% else %}
+            <span class="unpaid">Not eligible</span>
+        {% endif %}
+    </p>
+    <p><strong>Current Reason:</strong> {{ current_eligibility.message }}</p>
+    {% if current_eligibility.days_remaining %}
+        <p><strong>Days Remaining:</strong> {{ current_eligibility.days_remaining }}</p>
+    {% endif %}
+    <p><strong>Last Review Result:</strong>
+        {% if case.eligibility_result == True %}
+            Eligible
+        {% elif case.eligibility_result == False %}
+            Not eligible
+        {% else %}
+            Not checked
+        {% endif %}
+    </p>
+    {% if case.eligibility_message %}
+        <p><strong>Last Review Reason:</strong> {{ case.eligibility_message }}</p>
+    {% endif %}
+    {% if case.eligibility_checked_at %}
+        <p><strong>Last Reviewed At:</strong> {{ case.eligibility_checked_at }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Claim Expenses</h2>
+    <p><strong>Total Claim Cost:</strong> {{ total_expenses }}</p>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Paid To</th>
+            <th>Reference</th>
+            <th>Notes</th>
+        </tr>
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense.expense_date }}</td>
+            <td>{{ expense.category }}</td>
+            <td>{% if expense.description %}{{ expense.description }}{% else %}-{% endif %}</td>
+            <td>{{ expense.amount }}</td>
+            <td>{% if expense.paid_to %}{{ expense.paid_to }}{% else %}-{% endif %}</td>
+            <td>{% if expense.reference_number %}{{ expense.reference_number }}{% else %}-{% endif %}</td>
+            <td>{% if expense.notes %}{{ expense.notes }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No expenses recorded for this claim.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>Add Claim Expense</h2>
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Expense Date:</label><br>
+        <input type="date" name="expense_date" value="{% now 'Y-m-d' %}"><br><br>
+
+        <label>Category:</label><br>
+        <select name="category" required>
+            <option value="">-- Select Category --</option>
+            {% for value, label in expense_categories %}
+                <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Description:</label><br>
+        <input type="text" name="description"><br><br>
+
+        <label>Amount:</label><br>
+        <input type="number" name="amount" min="0.01" step="0.01" required><br><br>
+
+        <label>Paid To:</label><br>
+        <input type="text" name="paid_to"><br><br>
+
+        <label>Reference Number:</label><br>
+        <input type="text" name="reference_number"><br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes"></textarea><br><br>
+
+        <button type="submit">Add Expense</button>
+    </form>
+</div>
+
+{% if case.policy_member and case.policy_member.served and case.status != "Served" %}
+<div class="card">
+    <p><span class="unpaid">Warning: this policy member is already marked served. Review existing claims before marking this claim served.</span></p>
+</div>
+{% endif %}
+
+{% if duplicate_member_claims %}
+<div class="card">
+    <h2>Other Claims For This Member</h2>
+    <table>
+        <tr>
+            <th>Claim</th>
+            <th>Status</th>
+            <th>Service Date</th>
+        </tr>
+        {% for duplicate_case in duplicate_member_claims %}
+        <tr>
+            <td><a href="{% url 'funeralcase_detail' duplicate_case.id %}">{{ duplicate_case.deceased_name }}</a></td>
+            <td>{{ duplicate_case.status }}</td>
+            <td>{% if duplicate_case.service_date %}{{ duplicate_case.service_date }}{% else %}Not scheduled{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Actions</h2>
+
+    <form method="POST" action="{% url 'funeralcase_status_action' case.id 'review' %}">
+        {% csrf_token %}
+        <button type="submit">Mark Under Review</button>
+    </form>
+
+    <br>
+
+    <form method="POST" action="{% url 'funeralcase_status_action' case.id 'approve' %}">
+        {% csrf_token %}
+        <button type="submit">Approve</button>
+    </form>
+
+    <br>
+
+    <form method="POST" action="{% url 'funeralcase_status_action' case.id 'reject' %}">
+        {% csrf_token %}
+        <label>Rejection Reason:</label><br>
+        <textarea name="rejection_reason" required>{{ case.rejection_reason }}</textarea><br><br>
+        <button type="submit">Reject</button>
+    </form>
+
+    <br>
+
+    <form method="POST" action="{% url 'funeralcase_status_action' case.id 'schedule' %}">
+        {% csrf_token %}
+        <label>Service Date:</label><br>
+        <input type="date" name="service_date" value="{% if case.service_date %}{{ case.service_date|date:'Y-m-d' }}{% endif %}" required><br><br>
+        <label>Service Location:</label><br>
+        <input type="text" name="service_location" value="{{ case.service_location }}"><br><br>
+        <button type="submit">Schedule</button>
+    </form>
+
+    <br>
+
+    <form method="POST" action="{% url 'funeralcase_status_action' case.id 'serve' %}">
+        {% csrf_token %}
+        <label>Service Date:</label><br>
+        <input type="date" name="service_date" value="{% if case.service_date %}{{ case.service_date|date:'Y-m-d' }}{% endif %}" required><br><br>
+        <button type="submit">Mark Served</button>
+    </form>
+</div>
+
+{% endblock %}

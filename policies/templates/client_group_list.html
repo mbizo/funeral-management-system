@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Client Groups</h1>
+    <a class="button" href="{% url 'client_group_create' %}">Add Client Group</a>
+</div>
+
+<div class="card">
+    <form method="GET">
+        <label>Search:</label>
+        <input type="text" name="search" placeholder="Group name" value="{{ search }}">
+
+        <label>Group Type:</label>
+        <select name="group_type">
+            <option value="">All Types</option>
+            {% for value, label in group_type_choices %}
+                <option value="{{ value }}" {% if group_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'client_group_list' %}">Clear</a>
+    </form>
+</div>
+
+<table>
+    <tr>
+        <th>Group Name</th>
+        <th>Type</th>
+        <th>Contact Person</th>
+        <th>Phone</th>
+        <th>Clients</th>
+        <th>Expected Monthly Premium</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for item in group_data %}
+    <tr>
+        <td>{{ item.group.name }}</td>
+        <td>{{ item.group.group_type }}</td>
+        <td>{% if item.group.contact_person %}{{ item.group.contact_person }}{% else %}-{% endif %}</td>
+        <td>{% if item.group.phone %}{{ item.group.phone }}{% else %}-{% endif %}</td>
+        <td>{{ item.client_count }}</td>
+        <td>{{ item.expected_monthly_premium }}</td>
+        <td>
+            <a href="{% url 'client_group_detail' item.group.id %}">View</a>
+            <a href="{% url 'client_group_update' item.group.id %}">Edit</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7">No client groups found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

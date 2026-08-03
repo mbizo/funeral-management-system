@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Monthly Defaulters Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'monthly_defaulters_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Month:</label>
+        <select name="month">
+            {% for month_number, month_label in month_choices %}
+                <option value="{{ month_number }}" {% if summary.selected_month == month_number %}selected{% endif %}>
+                    {{ month_label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Year:</label>
+        <input type="number" name="year" value="{{ summary.selected_year }}" style="width: 90px;">
+
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>
+                    {{ group.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Sales Agent:</label>
+        <select name="agent">
+            <option value="">All Agents</option>
+            {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if agent_id == agent.id|stringformat:"s" %}selected{% endif %}>
+                    {{ agent.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Search:</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Client name or phone">
+
+        <label>
+            <input type="checkbox" name="include_cancelled" value="1" {% if include_cancelled %}checked{% endif %}>
+            Include cancelled
+        </label>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'monthly_defaulters_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <h3>Selected Month</h3>
+        <p>{{ summary.selected_month_name }} {{ summary.selected_year }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Expected Payers</h3>
+        <p>{{ summary.expected_payers_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Paid</h3>
+        <p class="paid">{{ summary.paid_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Unpaid</h3>
+        <p class="unpaid">{{ summary.unpaid_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Expected From Defaulters</h3>
+        <p>{{ summary.total_expected_from_defaulters }}</p>
+    </div>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Client Group</th>
+        <th>Sales Agent</th>
+        <th>Policy Start Date</th>
+        <th>Monthly Premium</th>
+        <th>Latest Payment</th>
+        <th>Policy Status</th>
+        <th>Arrears Status</th>
+        <th>Amount Expected</th>
+        <th>Action</th>
+    </tr>
+
+    {% for row in rows %}
+    <tr>
+        <td>{{ row.client.name }}</td>
+        <td>{{ row.client.phone }}</td>
+        <td>{% if row.client.group %}{{ row.client.group.name }}{% else %}-{% endif %}</td>
+        <td>{% if row.client.agent %}{{ row.client.agent.name }}{% else %}No Agent{% endif %}</td>
+        <td>{% if row.client.policy_start_date %}{{ row.client.policy_start_date }}{% else %}Not set{% endif %}</td>
+        <td>{{ row.client.monthly_premium }}</td>
+        <td>{% if row.latest_payment %}{{ row.latest_payment.payment_date }}{% else %}No payments{% endif %}</td>
+        <td>
+            <span class="status-badge {{ row.client.policy_status_badge_class }}">
+                {{ row.policy_status }}
+            </span>
+        </td>
+        <td>
+            {% if row.arrears_status == "In arrears" %}
+                <span class="unpaid">{{ row.arrears_status }}</span>
+            {% elif row.arrears_status == "Up to date" %}
+                <span class="paid">{{ row.arrears_status }}</span>
+            {% else %}
+                {{ row.arrears_status }}
+            {% endif %}
+        </td>
+        <td>{{ row.amount_expected }}</td>
+        <td><a href="{% url 'client_profile' row.client.id %}">Profile</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="11">No monthly defaulters found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

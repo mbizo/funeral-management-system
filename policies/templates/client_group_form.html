@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% if group %}
+        <h1>Edit Client Group</h1>
+    {% else %}
+        <h1>Add Client Group</h1>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Name:</label><br>
+        <input type="text" name="name" value="{% if group %}{{ group.name }}{% endif %}" required><br><br>
+
+        <label>Group Type:</label><br>
+        <select name="group_type" required>
+            {% for value, label in group_type_choices %}
+                <option value="{{ value }}" {% if group and group.group_type == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Contact Person:</label><br>
+        <input type="text" name="contact_person" value="{% if group.contact_person %}{{ group.contact_person }}{% endif %}"><br><br>
+
+        <label>Phone:</label><br>
+        <input type="text" name="phone" value="{% if group.phone %}{{ group.phone }}{% endif %}"><br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes">{% if group.notes %}{{ group.notes }}{% endif %}</textarea><br><br>
+
+        <button type="submit">Save Group</button>
+    </form>
+</div>
+
+<a href="{% url 'client_group_list' %}">Back to Client Groups</a>
+
+{% endblock %}

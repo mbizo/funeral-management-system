@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Add Funeral Case / Claim</h1>
+</div>
+
+{% if selected_client %}
+<div class="card">
+    <h2>Claim Eligibility</h2>
+    <p><strong>Client:</strong> {{ selected_client.name }}</p>
+    <p><strong>Policy Status:</strong>
+        <span class="status-badge {{ selected_client.policy_status_badge_class }}">
+            {{ selected_client.policy_status }}
+        </span>
+    </p>
+
+    {% if eligibility_info.eligible %}
+        <p><span class="paid">Eligible</span></p>
+    {% else %}
+        <p><span class="unpaid">Not eligible</span></p>
+    {% endif %}
+
+    <p><strong>Reason:</strong> {{ eligibility_info.message }}</p>
+
+    {% if eligibility_info.days_remaining %}
+        <p><strong>Days Remaining:</strong> {{ eligibility_info.days_remaining }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Available Policy Members</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Relationship</th>
+            <th>Served</th>
+            <th>Eligibility</th>
+            <th>Reason</th>
+        </tr>
+        {% for item in member_data %}
+        <tr>
+            <td>{{ item.member.full_name }}</td>
+            <td>{{ item.member.relationship }}</td>
+            <td>
+                {% if item.member.served %}
+                    <span class="paid">Served</span>
+                {% else %}
+                    <span class="unpaid">Not served</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if item.eligibility_info.eligible %}
+                    <span class="paid">Eligible</span>
+                {% else %}
+                    <span class="unpaid">Not eligible</span>
+                {% endif %}
+            </td>
+            <td>{{ item.eligibility_info.message }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No policy members added for this client.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="card">
+    <p><span class="unpaid">{{ error }}</span></p>
+</div>
+{% endif %}
+
+<div class="card">
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_page }}">
+
+        <label>Client:</label><br>
+        <select name="client">
+            {% for client in clients %}
+                <option value="{{ client.id }}" {% if selected_client_id == client.id|stringformat:"s" %}selected{% endif %}>
+                    {{ client.name }}
+                </option>
+            {% endfor %}
+        </select><br><br>
+
+        {% if selected_client %}
+            <label>Claim For:</label><br>
+            <select name="policy_member">
+                <option value="">Main client / policyholder</option>
+                {% for item in member_data %}
+                    <option value="{{ item.member.id }}" {% if item.member.served %}disabled{% endif %}>
+                        {{ item.member.full_name }} - {{ item.member.relationship }}
+                        {% if item.member.served %}(already served){% endif %}
+                    </option>
+                {% endfor %}
+            </select><br><br>
+        {% endif %}
+
+        <label>Deceased Name:</label><br>
+        <input type="text" name="deceased_name"><br><br>
+
+        <label>Date of Death:</label><br>
+        <input type="date" name="date_of_death"><br><br>
+
+        <label>Service Date:</label><br>
+        <input type="date" name="service_date"><br><br>
+
+        <label>Service Location:</label><br>
+        <input type="text" name="service_location"><br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes"></textarea><br><br>
+
+        <button type="submit">Submit Claim</button>
+    </form>
+</div>
+
+<br>
+{% if next_page == "client_profile" and selected_client_id %}
+    <a href="{% url 'client_profile' selected_client_id %}">Back to Client Profile</a>
+{% else %}
+    <a href="/cases/">Back to Cases</a>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Funeral Cases Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'funeralcase_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Service Month:</label>
+        <select name="month">
+            <option value="">All Months</option>
+            <option value="1" {% if month == "1" %}selected{% endif %}>January</option>
+            <option value="2" {% if month == "2" %}selected{% endif %}>February</option>
+            <option value="3" {% if month == "3" %}selected{% endif %}>March</option>
+            <option value="4" {% if month == "4" %}selected{% endif %}>April</option>
+            <option value="5" {% if month == "5" %}selected{% endif %}>May</option>
+            <option value="6" {% if month == "6" %}selected{% endif %}>June</option>
+            <option value="7" {% if month == "7" %}selected{% endif %}>July</option>
+            <option value="8" {% if month == "8" %}selected{% endif %}>August</option>
+            <option value="9" {% if month == "9" %}selected{% endif %}>September</option>
+            <option value="10" {% if month == "10" %}selected{% endif %}>October</option>
+            <option value="11" {% if month == "11" %}selected{% endif %}>November</option>
+            <option value="12" {% if month == "12" %}selected{% endif %}>December</option>
+        </select>
+
+        <label>Service Year:</label>
+        <input type="number" name="year" value="{{ year }}" placeholder="2026" style="width: 90px;">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'funeralcase_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <p><strong>Scheduled Cases:</strong> {{ scheduled_count }}</p>
+    <p><strong>Served Cases:</strong> {{ served_count }}</p>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Person Served / Deceased</th>
+        <th>Service Date</th>
+        <th>Claim Status</th>
+        <th>Policy Status</th>
+        <th>Eligibility</th>
+        <th>Notes</th>
+    </tr>
+
+    {% for item in case_data %}
+    <tr>
+        <td>{{ item.case.client.name }}</td>
+        <td>{{ item.case.deceased_name }}</td>
+        <td>{% if item.case.service_date %}{{ item.case.service_date }}{% else %}Not scheduled{% endif %}</td>
+        <td>
+            <span class="status-badge {{ item.case.status_badge_class }}">
+                {{ item.status }}
+            </span>
+        </td>
+        <td>
+            <span class="status-badge {{ item.case.client.policy_status_badge_class }}">
+                {{ item.case.client.policy_status }}
+            </span>
+        </td>
+        <td>
+            {% if item.eligibility_info.eligible %}
+                <span class="paid">Eligible</span>
+            {% else %}
+                <span class="unpaid">Not eligible</span>
+            {% endif %}
+            <br>{{ item.eligibility_info.message }}
+        </td>
+        <td>
+            {% if item.case.notes %}
+                {{ item.case.notes }}
+            {% else %}
+                -
+            {% endif %}
+            {% if item.case.rejection_reason %}
+                <br>Rejected: {{ item.case.rejection_reason }}
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7">No funeral cases found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

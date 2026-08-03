@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Payment Reminders Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'payment_reminders_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Month:</label>
+        <select name="month">
+            {% for month_number, month_label in month_choices %}
+                <option value="{{ month_number }}" {% if summary.selected_month == month_number %}selected{% endif %}>
+                    {{ month_label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Year:</label>
+        <input type="number" name="year" value="{{ summary.selected_year }}" style="width: 90px;">
+
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>
+                    {{ group.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Sales Agent:</label>
+        <select name="agent">
+            <option value="">All Agents</option>
+            {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if agent_id == agent.id|stringformat:"s" %}selected{% endif %}>
+                    {{ agent.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Search:</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Client name or phone">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'payment_reminders_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <h3>Selected Month</h3>
+        <p>{{ summary.selected_month_name }} {{ summary.selected_year }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Reminder Count</h3>
+        <p class="unpaid">{{ rows|length }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Amount Due</h3>
+        <p>{{ summary.total_expected_from_defaulters }}</p>
+    </div>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Client Group</th>
+        <th>Sales Agent</th>
+        <th>Monthly Premium</th>
+        <th>Policy Status</th>
+        <th>Amount Due</th>
+        <th>Reminder Message</th>
+    </tr>
+
+    {% for row in rows %}
+    <tr>
+        <td>{{ row.client.name }}</td>
+        <td>{{ row.client.phone }}</td>
+        <td>{% if row.client.group %}{{ row.client.group.name }}{% else %}-{% endif %}</td>
+        <td>{% if row.client.agent %}{{ row.client.agent.name }}{% else %}No Agent{% endif %}</td>
+        <td>{{ row.client.monthly_premium }}</td>
+        <td>
+            <span class="status-badge {{ row.client.policy_status_badge_class }}">
+                {{ row.policy_status }}
+            </span>
+        </td>
+        <td>{{ row.amount_due }}</td>
+        <td>{{ row.message }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="8">No payment reminders found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

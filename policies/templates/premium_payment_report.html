@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Premium Payment Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            color: #111827;
+        }
+
+        h1, h3 {
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        .summary {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .print-btn {
+            margin-bottom: 20px;
+        }
+
+        .company-document-header {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .company-logo {
+            max-width: 96px;
+            max-height: 72px;
+            object-fit: contain;
+        }
+
+        .company-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .company-contact {
+            margin-top: 5px;
+            color: #4b5563;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .document-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .document-footer-note {
+            border-top: 1px solid #d1d5db;
+            margin-top: 26px;
+            padding-top: 12px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        .signature {
+            margin-top: 56px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+        }
+
+        @media print {
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Print Report</button>
+<a class="print-btn" href="{% url 'premium_payment_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+
+{% include 'includes/company_header.html' with document_title="Premium Payment Report" %}
+
+<form class="print-btn" method="GET">
+    <label>Status:</label>
+    <select name="status">
+        <option value="">All</option>
+        <option value="paid" {% if status == "paid" %}selected{% endif %}>Paid Commissions</option>
+        <option value="unpaid" {% if status == "unpaid" %}selected{% endif %}>Unpaid Commissions</option>
+    </select>
+
+    <label>Month:</label>
+    <select name="month">
+        <option value="">All Months</option>
+        <option value="1" {% if month == "1" %}selected{% endif %}>January</option>
+        <option value="2" {% if month == "2" %}selected{% endif %}>February</option>
+        <option value="3" {% if month == "3" %}selected{% endif %}>March</option>
+        <option value="4" {% if month == "4" %}selected{% endif %}>April</option>
+        <option value="5" {% if month == "5" %}selected{% endif %}>May</option>
+        <option value="6" {% if month == "6" %}selected{% endif %}>June</option>
+        <option value="7" {% if month == "7" %}selected{% endif %}>July</option>
+        <option value="8" {% if month == "8" %}selected{% endif %}>August</option>
+        <option value="9" {% if month == "9" %}selected{% endif %}>September</option>
+        <option value="10" {% if month == "10" %}selected{% endif %}>October</option>
+        <option value="11" {% if month == "11" %}selected{% endif %}>November</option>
+        <option value="12" {% if month == "12" %}selected{% endif %}>December</option>
+    </select>
+
+    <label>Year:</label>
+    <input type="number" name="year" value="{{ year }}" placeholder="2026" style="width: 90px;">
+
+    <button type="submit">Filter</button>
+    <a href="{% url 'premium_payment_report' %}">Clear</a>
+</form>
+
+<h3>
+    {% if status %}
+        Status: {{ status|title }}
+    {% else %}
+        Status: All
+    {% endif %}
+
+    {% if month %}
+        | Month: {{ month }}
+    {% endif %}
+
+    {% if year %}
+        | Year: {{ year }}
+    {% endif %}
+</h3>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Agent</th>
+        <th>Amount Paid</th>
+        <th>Month Number</th>
+        <th>Payment Year</th>
+        <th>PaymentID</th>
+        <th>Receipt Number</th>
+        <th>Commission %</th>
+        <th>Commission</th>
+        <th>Commission Status</th>
+        <th>Date Paid</th>
+        <th class="print-btn">Receipt</th>
+    </tr>
+
+    {% for payment in payments %}
+    <tr>
+        <td>{{ payment.client.name }}</td>
+        <td>
+            {% if payment.client.agent %}
+                {{ payment.client.agent.name }}
+            {% else %}
+                No Agent
+            {% endif %}
+        </td>
+        <td>{{ payment.amount }}</td>
+        <td>{{ payment.month_number }}</td>
+        <td>{{ payment.payment_date|date:"Y" }}</td>
+        <td>PAY-{{ payment.id|stringformat:"06d" }}</td>
+        <td>{% if payment.manual_receipt_number %}{{ payment.manual_receipt_number }}{% else %}-{% endif %}</td>
+        <td>{{ payment.commission_percentage }}%</td>
+        <td>{{ payment.commission_amount }}</td>
+        <td>
+            {% if payment.commission_paid %}
+                Paid
+            {% else %}
+                Unpaid
+            {% endif %}
+        </td>
+        <td>{{ payment.payment_date }}</td>
+        <td class="print-btn">
+            <a href="{% url 'premium_payment_receipt' payment.id %}" target="_blank">Print Receipt</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="12">No records found</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<div class="summary">
+    <p>Total Premiums Collected: {{ total_amount }}</p>
+    <p>Total Commission: {{ total_commission }}</p>
+</div>
+
+{% include 'includes/document_footer.html' %}
+
+</body>
+</html>

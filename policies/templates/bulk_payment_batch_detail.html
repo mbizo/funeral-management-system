@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Bulk Payment Batch Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <h1>Bulk Payment Batch #{{ batch.id }}</h1>
+    <p><strong>Client Group:</strong> <a href="{% url 'client_group_detail' batch.client_group.id %}">{{ batch.client_group.name }}</a></p>
+    <p><strong>Month/Year:</strong> {{ batch.payment_month }}/{{ batch.payment_year }}</p>
+    <p><strong>Date Received:</strong> {{ batch.payment_date }}</p>
+    <p><strong>Amount Received:</strong> {{ batch.total_amount_received }}</p>
+    <p><strong>Total Allocated:</strong> {{ total_allocated }}</p>
+    <p><strong>Variance:</strong> {{ variance }}</p>
+    <p><strong>Reference Number:</strong> {% if batch.reference_number %}{{ batch.reference_number }}{% else %}-{% endif %}</p>
+    {% if batch.notes %}
+        <p><strong>Notes:</strong> {{ batch.notes }}</p>
+    {% endif %}
+
+    <a class="button print-hide" href="{% url 'client_group_bulk_payments' batch.client_group.id %}?month_number={{ batch.payment_month }}&payment_year={{ batch.payment_year }}">Record More For This Month</a>
+    <a class="button print-hide" href="{% url 'bulk_payment_batch_list' %}">Back to Batches</a>
+</div>
+
+<table>
+    <tr>
+        <th>PaymentID</th>
+        <th>Client</th>
+        <th>Amount</th>
+        <th>Payment Date</th>
+        <th>Receipt</th>
+    </tr>
+
+    {% for payment in payments %}
+    <tr>
+        <td>PAY-{{ payment.id|stringformat:"06d" }}</td>
+        <td>{{ payment.client.name }}</td>
+        <td>{{ payment.amount }}</td>
+        <td>{{ payment.payment_date }}</td>
+        <td>
+            <a href="{% url 'premium_payment_receipt' payment.id %}" target="_blank">Print Receipt</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No client payments are linked to this batch.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

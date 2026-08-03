@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Management Summary" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'management_summary_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Date From:</label>
+        <input type="date" name="date_from" value="{{ date_from }}">
+
+        <label>Date To:</label>
+        <input type="date" name="date_to" value="{{ date_to }}">
+
+        <label>Month:</label>
+        <select name="month">
+            {% for value, label in month_choices %}
+                <option value="{{ value }}" {% if month == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Year:</label>
+        <input type="number" name="year" value="{{ year }}" style="width: 90px;">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'management_summary_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <p><strong>Period:</strong> {{ summary.period.date_from }} to {{ summary.period.date_to }}</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <h3>Total Premiums Collected</h3>
+        <p>{{ summary.total_premiums_collected }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Commissions Payable</h3>
+        <p>{{ summary.total_commissions_payable }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Claim Expenses</h3>
+        <p>{{ summary.total_claim_expenses }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Net Position</h3>
+        <p>{{ summary.net_position }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Outstanding Premiums</h3>
+        <p>{{ summary.total_outstanding_premiums }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Clients In Arrears</h3>
+        <p>{{ summary.clients_in_arrears }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Commission Summary</h2>
+    <table>
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Commissions Already Marked Paid</td>
+            <td>{{ summary.total_commissions_paid }}</td>
+        </tr>
+        <tr>
+            <td>Unpaid Commissions</td>
+            <td>{{ summary.total_unpaid_commissions }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Client Policy Status</h2>
+    <table>
+        <tr>
+            <th>Active</th>
+            <th>Lapsed</th>
+            <th>Cancelled</th>
+        </tr>
+        <tr>
+            <td>{{ summary.active_clients }}</td>
+            <td>{{ summary.lapsed_clients }}</td>
+            <td>{{ summary.cancelled_clients }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Claim Status</h2>
+    <table>
+        <tr>
+            <th>Status</th>
+            <th>Count</th>
+        </tr>
+        {% for status, count in summary.claim_status_counts.items %}
+        <tr>
+            <td>{{ status }}</td>
+            <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

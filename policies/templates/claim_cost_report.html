@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Claim Cost Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'claim_cost_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Start Date:</label>
+        <input type="date" name="start_date" value="{{ start_date }}">
+
+        <label>End Date:</label>
+        <input type="date" name="end_date" value="{{ end_date }}">
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Client / Deceased:</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Search name">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'claim_cost_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <p><strong>Total Cases:</strong> {{ summary.total_cases }}</p>
+    <p><strong>Total Claim Cost:</strong> {{ summary.total_report_cost }}</p>
+</div>
+
+<table>
+    <tr>
+        <th>Funeral Case</th>
+        <th>Client</th>
+        <th>Status</th>
+        <th>Service Date</th>
+        <th>Total Expenses</th>
+        <th>Expense Breakdown</th>
+    </tr>
+
+    {% for row in rows %}
+    <tr>
+        <td><a href="{% url 'funeralcase_detail' row.case.id %}">{{ row.case.deceased_name }}</a></td>
+        <td>{{ row.case.client.name }}</td>
+        <td>
+            <span class="status-badge {{ row.case.status_badge_class }}">
+                {{ row.case.status }}
+            </span>
+        </td>
+        <td>{% if row.case.service_date %}{{ row.case.service_date }}{% else %}Not scheduled{% endif %}</td>
+        <td>{{ row.total_expenses }}</td>
+        <td>
+            {% for category, amount in row.breakdown.items %}
+                {% if amount > 0 %}
+                    <div>{{ category }}: {{ amount }}</div>
+                {% endif %}
+            {% empty %}
+                -
+            {% endfor %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No funeral cases found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

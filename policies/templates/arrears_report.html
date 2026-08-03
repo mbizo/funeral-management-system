@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Arrears Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <a class="button print-hide" href="{% url 'arrears_report_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card print-hide">
+    <form method="GET">
+        <label>Search:</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Client name or phone">
+
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>
+                    {{ group.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Sales Agent:</label>
+        <select name="agent">
+            <option value="">All Agents</option>
+            {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if agent_id == agent.id|stringformat:"s" %}selected{% endif %}>
+                    {{ agent.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="">All Statuses</option>
+            {% for status in status_choices %}
+                <option value="{{ status }}" {% if arrears_status == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>
+            <input type="checkbox" name="outstanding_only" value="1" {% if outstanding_only %}checked{% endif %}>
+            Outstanding only
+        </label>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'arrears_report' %}">Clear</a>
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <h3>Total Clients Checked</h3>
+        <p>{{ summary.total_clients_checked }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Up To Date</h3>
+        <p class="paid">{{ summary.up_to_date_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>In Arrears</h3>
+        <p class="unpaid">{{ summary.in_arrears_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Cancelled</h3>
+        <p>{{ summary.cancelled_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Outstanding</h3>
+        <p>{{ summary.total_outstanding_balance }}</p>
+    </div>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Client Group</th>
+        <th>Sales Agent</th>
+        <th>Monthly Premium</th>
+        <th>Policy Start Date</th>
+        <th>Latest Payment</th>
+        <th>Policy Status</th>
+        <th>Months Missed</th>
+        <th>Total Expected</th>
+        <th>Total Paid</th>
+        <th>Outstanding Balance</th>
+        <th>Arrears Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for row in rows %}
+    <tr>
+        <td>{{ row.client.name }}</td>
+        <td>{{ row.client.phone }}</td>
+        <td>{% if row.client.group %}{{ row.client.group.name }}{% else %}-{% endif %}</td>
+        <td>{% if row.client.agent %}{{ row.client.agent.name }}{% else %}No Agent{% endif %}</td>
+        <td>{{ row.client.monthly_premium }}</td>
+        <td>{% if row.client.policy_start_date %}{{ row.client.policy_start_date }}{% else %}Not set{% endif %}</td>
+        <td>{% if row.arrears.latest_payment %}{{ row.arrears.latest_payment.payment_date }}{% else %}No payments{% endif %}</td>
+        <td>
+            <span class="status-badge {{ row.client.policy_status_badge_class }}">
+                {{ row.policy_status }}
+            </span>
+        </td>
+        <td>{{ row.arrears.months_missed }}</td>
+        <td>{{ row.arrears.total_expected }}</td>
+        <td>{{ row.arrears.total_paid }}</td>
+        <td>{{ row.arrears.outstanding_balance }}</td>
+        <td>
+            {% if row.arrears.status == "In arrears" %}
+                <span class="unpaid">{{ row.arrears.status }}</span>
+            {% elif row.arrears.status == "Up to date" %}
+                <span class="paid">{{ row.arrears.status }}</span>
+            {% else %}
+                {{ row.arrears.status }}
+            {% endif %}
+        </td>
+        <td><a href="{% url 'client_profile' row.client.id %}">Profile</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="14">No clients found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

@@ -1,0 +1,19 @@
+<div class="company-document-header">
+    {% if company_logo_url %}
+        <img class="company-logo" src="{{ company_logo_url }}" alt="{{ company_name }} logo">
+    {% endif %}
+    <div>
+        <div class="company-title">{{ company_name }}</div>
+        {% if company_profile.address or company_profile.phone or company_profile.email %}
+            <div class="company-contact">
+                {% if company_profile.address %}{{ company_profile.address }}{% endif %}
+                {% if company_profile.phone %}{% if company_profile.address %} | {% endif %}{{ company_profile.phone }}{% endif %}
+                {% if company_profile.email %}{% if company_profile.address or company_profile.phone %} | {% endif %}{{ company_profile.email }}{% endif %}
+            </div>
+        {% endif %}
+        <div class="document-meta">
+            <strong>{{ document_title }}</strong>
+            <span>Date Printed: {{ date_printed|default:company_print_date }}</span>
+        </div>
+    </div>
+</div>

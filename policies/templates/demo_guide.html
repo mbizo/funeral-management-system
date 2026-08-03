@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .demo-guide-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .demo-guide-section h2 {
+        margin-top: 0;
+    }
+
+    .demo-steps {
+        padding-left: 22px;
+        line-height: 1.6;
+    }
+
+    .demo-steps li {
+        margin-bottom: 8px;
+    }
+
+    .quick-link-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .quick-link-grid .button {
+        text-align: center;
+    }
+
+    .talking-points {
+        line-height: 1.6;
+        padding-left: 22px;
+    }
+
+    @media (max-width: 900px) {
+        .demo-guide-layout,
+        .quick-link-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="card">
+    <h1>Demo Guide</h1>
+    <p>
+        Use this page as a simple presentation script for showing how {{ company_name }}
+        manages funeral policies, premium payments, arrears, client groups, claims, commissions,
+        reminders, reports, and backups from one place.
+    </p>
+</div>
+
+<div class="demo-guide-layout">
+    <div>
+        <div class="card demo-guide-section">
+            <h2>5-Minute Demo Flow</h2>
+            <ol class="demo-steps">
+                <li>Start on the Dashboard and point out the live operational summary.</li>
+                <li>Open Clients and show how policyholder details, policy status, and profiles are managed.</li>
+                <li>Open Premium Payments and show how payments and receipts are tracked.</li>
+                <li>Open Arrears Report or Monthly Defaulters to show payment control.</li>
+                <li>Open Funeral Cases to show how claims and served members are recorded.</li>
+            </ol>
+        </div>
+
+        <div class="card demo-guide-section">
+            <h2>10-Minute Demo Flow</h2>
+            <ol class="demo-steps">
+                <li>Dashboard: explain the overall business snapshot and recent payment activity.</li>
+                <li>Clients: add or open a client and show contact details, agent, group, policy type, and status.</li>
+                <li>Client Groups: explain stop orders, workplace groups, and group-level payment control.</li>
+                <li>Bulk Payment Batches: show how one received amount can be allocated across many clients.</li>
+                <li>Premium Payments: show receipt numbers, payment dates, commission status, and printable receipts.</li>
+                <li>Arrears and Monthly Defaulters: show who is behind and how much is outstanding.</li>
+                <li>Payment Reminders: show ready-to-use messages for follow-up.</li>
+                <li>Agent Commissions: show commission visibility for sales agents.</li>
+                <li>Funeral Cases and Funeral Cases Report: show claim/service tracking.</li>
+                <li>Backup Data: explain that the customer can export core records for safekeeping.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div>
+        <div class="card demo-guide-section">
+            <h2>Quick Links</h2>
+            <div class="quick-link-grid">
+                <a class="button" href="{% url 'dashboard' %}">Dashboard</a>
+                <a class="button" href="{% url 'client_list' %}">Clients</a>
+                <a class="button" href="{% url 'client_group_list' %}">Client Groups</a>
+                <a class="button" href="{% url 'bulk_payment_batch_list' %}">Bulk Payment Batches</a>
+                <a class="button" href="{% url 'premium_payment_list' %}">Premium Payments</a>
+                <a class="button" href="{% url 'arrears_report' %}">Arrears Report</a>
+                <a class="button" href="{% url 'monthly_defaulters_report' %}">Monthly Defaulters</a>
+                <a class="button" href="{% url 'payment_reminders_report' %}">Payment Reminders</a>
+                <a class="button" href="{% url 'agent_commission_list' %}">Agent Commissions</a>
+                <a class="button" href="{% url 'funeralcase_list' %}">Funeral Cases</a>
+                <a class="button" href="{% url 'funeralcase_report' %}">Funeral Cases Report</a>
+                {% if user.is_staff %}
+                    <a class="button" href="{% url 'backup_data' %}">Backup Data</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card demo-guide-section">
+            <h2>What to say to the customer</h2>
+            <ul class="talking-points">
+                <li>This system helps keep client records, policy status, premiums, arrears, and claims in one place.</li>
+                <li>The dashboard gives management a quick view of the business without opening spreadsheets.</li>
+                <li>Client groups and bulk payments support workplace or group stop-order collections.</li>
+                <li>Receipts, reports, and policy documents are printable and branded for professional customer service.</li>
+                <li>Arrears, defaulters, and reminders make follow-up faster and more consistent.</li>
+                <li>Backup exports help the business keep control of its own records.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

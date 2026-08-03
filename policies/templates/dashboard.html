@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .dashboard-page {
+        display: grid;
+        gap: 20px;
+    }
+
+    .dashboard-hero {
+        background: white;
+        border-left: 5px solid #2563eb;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        padding: 24px;
+    }
+
+    .dashboard-section {
+        margin-bottom: 0;
+    }
+
+    .dashboard-section h2 {
+        margin: 0 0 14px;
+        color: #111827;
+    }
+
+    .dashboard-section-note {
+        margin: -6px 0 18px;
+        color: #4b5563;
+    }
+
+    .today-focus-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+    }
+
+    .focus-card {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 16px;
+        background: #f9fafb;
+    }
+
+    .focus-card h3 {
+        margin: 0;
+        color: #374151;
+        font-size: 14px;
+    }
+
+    .focus-card p {
+        margin: 10px 0 0;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .quick-actions-grid .button {
+        text-align: center;
+        padding: 11px 10px;
+    }
+
+    .dashboard-table-wrap {
+        overflow-x: auto;
+    }
+
+    @media (max-width: 1100px) {
+        .today-focus-grid,
+        .quick-actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .today-focus-grid,
+        .quick-actions-grid,
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+    <div class="dashboard-hero">
+        <div class="dashboard-header">
+            <div>
+                <h1>{{ company_name }}</h1>
+                <p>Funeral policy administration dashboard</p>
+            </div>
+            {% if company_logo_url %}
+                <img class="dashboard-logo" src="{{ company_logo_url }}" alt="{{ company_name }} logo">
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Today's Focus</h2>
+        <p class="dashboard-section-note">The key items to speak to during a customer demo or daily management check-in.</p>
+        <div class="today-focus-grid">
+            <div class="focus-card">
+                <h3>Clients In Arrears</h3>
+                <p class="unpaid">{{ clients_in_arrears }}</p>
+            </div>
+            <div class="focus-card">
+                <h3>This Month Defaulters</h3>
+                <p class="unpaid">{{ this_month_defaulters }}</p>
+            </div>
+            <div class="focus-card">
+                <h3>Total Outstanding Premiums</h3>
+                <p>{{ total_outstanding_premiums }}</p>
+            </div>
+            <div class="focus-card">
+                <h3>Scheduled Funeral Cases</h3>
+                <p>{{ funeral_cases_scheduled }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Quick Actions</h2>
+        <div class="quick-actions-grid">
+            <a class="button" href="{% url 'client_create' %}">Add Client</a>
+            <a class="button" href="{% url 'premium_payment_create' %}">Record Premium Payment</a>
+            <a class="button" href="{% url 'client_group_list' %}">Record Bulk Payments / Client Groups</a>
+            <a class="button" href="{% url 'arrears_report' %}">View Arrears</a>
+            <a class="button" href="{% url 'monthly_defaulters_report' %}">Monthly Defaulters</a>
+            <a class="button" href="{% url 'payment_reminders_report' %}">Payment Reminders</a>
+            <a class="button" href="{% url 'agent_commission_list' %}">Agent Commissions</a>
+            <a class="button" href="{% url 'management_summary_report' %}">Management Summary</a>
+            <a class="button" href="{% url 'demo_guide' %}">Demo Guide</a>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Business Overview</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Total Clients</h3>
+                <p>{{ total_clients }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Clients Up To Date</h3>
+                <p class="paid">{{ clients_up_to_date }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Clients In Arrears</h3>
+                <p class="unpaid">{{ clients_in_arrears }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Collections</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Outstanding Premiums</h3>
+                <p>{{ total_outstanding_premiums }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>This Month Defaulters</h3>
+                <p class="unpaid">{{ this_month_defaulters }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Premiums This Month</h3>
+                <p>{{ total_premium_payments_this_month }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Commissions Payable</h3>
+                <p>{{ total_commissions_payable_this_month }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Client Status</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Active Clients</h3>
+                <p class="paid">{{ active_clients }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Lapsed Clients</h3>
+                <p class="unpaid">{{ lapsed_clients }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Cancelled Clients</h3>
+                <p>{{ cancelled_clients }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Funeral Cases</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Cases Scheduled</h3>
+                <p>{{ funeral_cases_scheduled }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Cases Served</h3>
+                <p>{{ funeral_cases_served }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dashboard-section">
+        <h2>Recent Premium Payments</h2>
+        <div class="dashboard-table-wrap">
+            <table>
+                <tr>
+                    <th>Client</th>
+                    <th>Amount</th>
+                    <th>Month</th>
+                    <th>Commission</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for payment in recent_payments %}
+                <tr>
+                    <td>{{ payment.client.name }}</td>
+                    <td>{{ payment.amount }}</td>
+                    <td>{{ payment.month_number }}</td>
+                    <td>{{ payment.commission_amount }}</td>
+                    <td>
+                        {% if payment.commission_paid %}
+                            <span class="paid">Paid</span>
+                        {% else %}
+                            <span class="unpaid">Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ payment.payment_date }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No recent payments</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

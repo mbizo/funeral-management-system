@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Client Profile</h1>
+    <h2>{{ client.name }}</h2>
+
+    <p><strong>ID Number:</strong> {{ client.id_number }}</p>
+    <p><strong>Phone:</strong> {{ client.phone }}</p>
+
+    {% if client.email %}
+        <p><strong>Email:</strong> {{ client.email }}</p>
+    {% endif %}
+
+    {% if client.address %}
+        <p><strong>Address:</strong> {{ client.address }}</p>
+    {% endif %}
+
+    <p><strong>Sales Agent:</strong>
+        {% if client.agent %}{{ client.agent.name }}{% else %}No Agent{% endif %}
+    </p>
+    <p><strong>Client Group:</strong>
+        {% if client.group %}
+            <a href="{% url 'client_group_detail' client.group.id %}">{{ client.group.name }}</a>
+        {% else %}
+            No Group
+        {% endif %}
+    </p>
+    <p><strong>Policy Status:</strong>
+        <span class="status-badge {{ client.policy_status_badge_class }}">
+            {{ client.policy_status }}
+        </span>
+    </p>
+
+    {% if client.manual_status %}
+        <p><strong>Manual Status:</strong> {{ client.manual_status }}</p>
+    {% endif %}
+
+    <p><strong>Monthly Premium:</strong> {{ client.monthly_premium }}</p>
+    <p><strong>Policy Start Date:</strong>
+        {% if client.policy_start_date %}{{ client.policy_start_date }}{% else %}Not set{% endif %}
+    </p>
+    <p><strong>Latest Payment Date:</strong>
+        {% if latest_payment %}{{ latest_payment.payment_date }}{% else %}No payments yet{% endif %}
+    </p>
+    <p><strong>Total Paid:</strong> {{ total_paid }}</p>
+
+    <a class="button" href="{% url 'client_policy_document' client.id %}" target="_blank">
+        Print / Save Policy PDF
+    </a>
+
+    {% if client.is_cancelled %}
+        <a class="button" href="{% url 'reinstate_policy' client.id %}">Reinstate Policy</a>
+    {% else %}
+        <a class="button" href="{% url 'cancel_policy' client.id %}">Cancel Policy</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Arrears</h2>
+
+    <p><strong>Latest Payment:</strong>
+        {% if arrears.latest_payment %}{{ arrears.latest_payment.payment_date }}{% else %}No payments yet{% endif %}
+    </p>
+    <p><strong>Months Missed:</strong> {{ arrears.months_missed }}</p>
+    <p><strong>Total Paid:</strong> {{ arrears.total_paid }}</p>
+    <p><strong>Outstanding Balance:</strong> {{ arrears.outstanding_balance }}</p>
+    <p><strong>Arrears Status:</strong>
+        {% if arrears.status == "In arrears" %}
+            <span class="unpaid">{{ arrears.status }}</span>
+        {% elif arrears.status == "Up to date" %}
+            <span class="paid">{{ arrears.status }}</span>
+        {% else %}
+            {{ arrears.status }}
+        {% endif %}
+    </p>
+</div>
+
+<div class="card">
+    <h2>Claim Eligibility</h2>
+
+    {% if eligibility_info.eligible %}
+        <p><span class="paid">Eligible</span></p>
+    {% else %}
+        <p><span class="unpaid">Not Eligible</span></p>
+    {% endif %}
+
+    <p><strong>Reason:</strong> {{ eligibility_info.message }}</p>
+
+    {% if eligibility_info.days_remaining %}
+        <p><strong>Days Remaining:</strong> {{ eligibility_info.days_remaining }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Policy Details</h2>
+
+    {% if client.policy_type %}
+        <p><strong>Plan:</strong> {{ client.policy_type.plan_group }} - {{ client.policy_type.name }}</p>
+        <p><strong>Casket:</strong> {{ client.policy_type.casket_type }}</p>
+        <p><strong>Coffin/Casket Description:</strong> {{ client.policy_type.casket_type }}</p>
+        <p><strong>Mourners Bus:</strong>
+            {% if client.policy_type.includes_mourners_bus %}Yes{% else %}No{% endif %}
+        </p>
+        <p><strong>Transport Benefit:</strong> {% if client.policy_type.transport_benefit %}{{ client.policy_type.transport_benefit }}{% else %}-{% endif %}</p>
+        <p><strong>Food Allowance:</strong> {{ client.policy_type.food_allowance }}</p>
+        <p><strong>Grocery Allowance:</strong> {{ client.policy_type.grocery_allowance }}</p>
+        <p><strong>Sum Assured:</strong> {{ client.policy_type.sum_assured }}</p>
+        <p><strong>Waiting Period Days:</strong> {{ client.policy_type.waiting_period_days }}</p>
+        <p><strong>Maximum Dependents:</strong> {{ client.policy_type.max_dependents }}</p>
+        {% if client.policy_type.service_package %}
+            <p><strong>Service Package:</strong> {{ client.policy_type.service_package }}</p>
+        {% endif %}
+        {% if client.policy_type.notes %}
+            <p><strong>Benefit Notes:</strong> {{ client.policy_type.notes }}</p>
+        {% endif %}
+    {% else %}
+        <p>No policy selected.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Policy Change History</h2>
+
+    <table>
+        <tr>
+            <th>Old Policy</th>
+            <th>New Policy</th>
+            <th>Old Premium</th>
+            <th>New Premium</th>
+            <th>Effective Date</th>
+            <th>Reason / Notes</th>
+            <th>Changed By</th>
+        </tr>
+
+        {% for change in policy_changes %}
+        <tr>
+            <td>{% if change.old_policy_type %}{{ change.old_policy_type }}{% else %}-{% endif %}</td>
+            <td>{% if change.new_policy_type %}{{ change.new_policy_type }}{% else %}-{% endif %}</td>
+            <td>{{ change.old_monthly_premium }}</td>
+            <td>{{ change.new_monthly_premium }}</td>
+            <td>{{ change.effective_date }}</td>
+            <td>{% if change.reason %}{{ change.reason }}{% else %}-{% endif %}</td>
+            <td>{% if change.changed_by %}{{ change.changed_by }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No policy changes recorded.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>Policy Members / Dependents</h2>
+    <p><strong>Dependents Used:</strong> {{ member_limit.used }}</p>
+    <p><strong>Maximum Dependents Allowed:</strong> {% if member_limit.maximum != None %}{{ member_limit.maximum }}{% else %}Not set{% endif %}</p>
+    <p><strong>Remaining Dependents:</strong> {% if member_limit.remaining != None %}{{ member_limit.remaining }}{% else %}Not set{% endif %}</p>
+    {% if member_limit.limit_reached %}
+        <p><span class="unpaid">This policy allows a maximum of {{ member_limit.maximum }} dependents.</span></p>
+    {% endif %}
+    <a class="button" href="{% url 'add_policy_member' client.id %}">Add Policy Member</a>
+
+    <br><br>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Relationship</th>
+            <th>Date of Birth</th>
+            <th>Age</th>
+            <th>Served</th>
+            <th>Date Served</th>
+            <th>Action</th>
+        </tr>
+
+        {% for item in member_data %}
+        <tr>
+            <td>{{ item.member.full_name }}</td>
+            <td>{{ item.member.relationship }}</td>
+            <td>
+                {% if item.member.date_of_birth %}
+                    {{ item.member.date_of_birth }}
+                {% else %}
+                    Not set
+                {% endif %}
+            </td>
+            <td>{{ item.age_display }}</td>
+            <td>
+                {% if item.member.served %}
+                    <span class="paid">Served</span>
+                {% else %}
+                    <span class="unpaid">Not served</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if item.member.date_served %}
+                    {{ item.member.date_served }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if not item.member.served %}
+                    <a class="button" href="{% url 'mark_member_served' item.member.id %}">Mark Served</a>
+                {% else %}
+                    Done
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No policy members or dependents added yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>Premium Payment History</h2>
+
+    <a class="button" href="{% url 'premium_payment_create' %}?client={{ client.id }}&next=client_profile">
+        Record Premium Payment
+    </a>
+
+    <br><br>
+
+    <table>
+        <tr>
+            <th>Payment Date</th>
+            <th>Amount</th>
+            <th>Payment Month</th>
+            <th>Payment Year</th>
+            <th>PaymentID</th>
+            <th>Receipt Number</th>
+            <th>Commission</th>
+            <th>Commission Status</th>
+            <th>Receipt</th>
+        </tr>
+
+        {% for payment in payments %}
+        <tr>
+            <td>{{ payment.payment_date }}</td>
+            <td>{{ payment.amount }}</td>
+            <td>{{ payment.month_number }}</td>
+            <td>{{ payment.payment_date|date:"Y" }}</td>
+            <td>PAY-{{ payment.id|stringformat:"06d" }}</td>
+            <td>{% if payment.manual_receipt_number %}{{ payment.manual_receipt_number }}{% else %}-{% endif %}</td>
+            <td>{{ payment.commission_amount }}</td>
+            <td>
+                {% if payment.commission_paid %}
+                    <span class="paid">Paid</span>
+                {% else %}
+                    <span class="unpaid">Unpaid</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'premium_payment_receipt' payment.id %}" target="_blank">Print / Save PDF</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9">No premium payments found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>Funeral Cases</h2>
+
+    <a class="button" href="{% url 'funeralcase_create' %}?client={{ client.id }}&next=client_profile">
+        Create Funeral Case
+    </a>
+
+    <br><br>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Person Served / Deceased</th>
+            <th>Policy Member</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th>Action</th>
+        </tr>
+
+        {% for item in case_data %}
+        <tr>
+            <td>{% if item.case.service_date %}{{ item.case.service_date }}{% else %}Not scheduled{% endif %}</td>
+            <td>{{ item.case.deceased_name }}</td>
+            <td>{% if item.case.policy_member %}{{ item.case.policy_member.full_name }}{% else %}Policyholder{% endif %}</td>
+            <td>
+                <span class="status-badge {{ item.case.status_badge_class }}">
+                    {{ item.status }}
+                </span>
+            </td>
+            <td>
+                {% if item.case.notes %}
+                    {{ item.case.notes }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td><a href="{% url 'funeralcase_detail' item.case.id %}">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No funeral cases recorded.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

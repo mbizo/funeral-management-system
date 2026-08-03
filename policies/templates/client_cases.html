@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Funeral Cases for {{ client.name }}</h1>
+
+<a href="/clients/">Back to Clients</a>
+
+<table border="1">
+    <tr>
+        <th>Deceased</th>
+        <th>Date of Death</th>
+        <th>Service Date</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for case in cases %}
+    <tr>
+        <td>{{ case.deceased_name }}</td>
+        <td>{{ case.date_of_death }}</td>
+        <td>{% if case.service_date %}{{ case.service_date }}{% else %}Not scheduled{% endif %}</td>
+        <td>{% if case.service_location %}{{ case.service_location }}{% else %}-{% endif %}</td>
+        <td>{{ case.status }}</td>
+        <td><a href="{% url 'funeralcase_detail' case.id %}">Review</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No cases for this client</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

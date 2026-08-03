@@ -1,0 +1,22 @@
+{
+  "name": "funeral-system-remotion-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts FuneralSystemPromo ../output/funeral_system_promo_remotion.mp4",
+    "still": "remotion still src/index.ts FuneralSystemPromo ../output/funeral_system_promo_remotion_still.png --frame=210"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.387",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "remotion": "^4.0.387",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3"
+  }
+}

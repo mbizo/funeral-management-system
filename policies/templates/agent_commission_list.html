@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Agent Commission Report</h1>
+    <a class="button" href="{% url 'agent_commission_export_csv' %}?{{ export_query }}">Export CSV</a>
+</div>
+
+<div class="card">
+    <form method="GET">
+        <label>Sales Agent:</label>
+        <select name="agent">
+            <option value="">All Agents</option>
+            {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if agent_id == agent.id|stringformat:"s" %}selected{% endif %}>
+                    {{ agent.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>
+                    {{ group.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Payment Month:</label>
+        <select name="month">
+            <option value="">All Months</option>
+            <option value="1" {% if month == "1" %}selected{% endif %}>January</option>
+            <option value="2" {% if month == "2" %}selected{% endif %}>February</option>
+            <option value="3" {% if month == "3" %}selected{% endif %}>March</option>
+            <option value="4" {% if month == "4" %}selected{% endif %}>April</option>
+            <option value="5" {% if month == "5" %}selected{% endif %}>May</option>
+            <option value="6" {% if month == "6" %}selected{% endif %}>June</option>
+            <option value="7" {% if month == "7" %}selected{% endif %}>July</option>
+            <option value="8" {% if month == "8" %}selected{% endif %}>August</option>
+            <option value="9" {% if month == "9" %}selected{% endif %}>September</option>
+            <option value="10" {% if month == "10" %}selected{% endif %}>October</option>
+            <option value="11" {% if month == "11" %}selected{% endif %}>November</option>
+            <option value="12" {% if month == "12" %}selected{% endif %}>December</option>
+        </select>
+
+        <label>Payment Year:</label>
+        <input type="number" name="year" value="{{ year }}" placeholder="2026" style="width: 90px;">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'agent_commission_list' %}">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <p><strong>Total Commission:</strong> {{ total_commission }}</p>
+    <p><strong>Paid Commission:</strong> <span class="paid">{{ paid_commission }}</span></p>
+    <p><strong>Unpaid Commission:</strong> <span class="unpaid">{{ unpaid_commission }}</span></p>
+</div>
+
+<table>
+    <tr>
+        <th>Sales Agent</th>
+        <th>Client</th>
+        <th>Premium Month</th>
+        <th>Premium Year</th>
+        <th>Premium Paid Amount</th>
+        <th>Commission Percentage</th>
+        <th>Commission Amount</th>
+        <th>Paid / Unpaid</th>
+    </tr>
+
+    {% for row in commission_rows %}
+    <tr>
+        <td>{{ row.agent.name }}</td>
+        <td>{{ row.client.name }}</td>
+        <td>{{ row.payment.month_number }}</td>
+        <td>{{ row.payment.payment_date|date:"Y" }}</td>
+        <td>{{ row.payment.amount }}</td>
+        <td>{{ row.commission_percentage }}%</td>
+        <td>{{ row.commission_amount }}</td>
+        <td>
+            {% if row.payment.commission_paid %}
+                <span class="paid">Paid</span>
+            {% else %}
+                <span class="unpaid">Unpaid</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="8">No commission data found</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a class="button" href="{% url 'agent_monthly_commission_summary' %}">Monthly Summary</a>
+<a class="button" href="{% url 'premium_payment_list' %}">View Premium Payments</a>
+
+{% endblock %}

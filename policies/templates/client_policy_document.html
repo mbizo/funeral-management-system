@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Policy Document - {{ client.name }}</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #111827;
+            background: white;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .document {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 40px;
+            background: white;
+            border: 1px solid #d1d5db;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: left;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            font-size: 15px;
+        }
+
+        .section {
+            margin-top: 24px;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 6px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 28px;
+        }
+
+        .field-label {
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-lapsed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-cancelled {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-waiting {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 9px;
+            text-align: left;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        .signature {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+        }
+
+        .company-document-header {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .company-logo {
+            max-width: 96px;
+            max-height: 72px;
+            object-fit: contain;
+        }
+
+        .company-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .company-contact {
+            margin-top: 5px;
+            color: #4b5563;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .document-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .document-footer-note {
+            border-top: 1px solid #d1d5db;
+            margin-top: 26px;
+            padding-top: 12px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        .print-actions {
+            max-width: 850px;
+            margin: 24px auto 0;
+            text-align: right;
+        }
+
+        .print-instructions {
+            margin: 0 0 10px;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        button,
+        .print-actions a {
+            display: inline-block;
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .print-actions a {
+            margin-left: 8px;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 10px 14px;
+            border-radius: 4px;
+        }
+
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .print-actions {
+                display: none;
+            }
+
+            .document {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border: 0;
+            }
+
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-actions">
+    <p class="print-instructions">Use Print / Save as PDF, then choose Save as PDF in your browser print dialog.</p>
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <a href="{% url 'client_profile' client.id %}">Back to Client Profile</a>
+</div>
+
+<div class="document">
+    {% include 'includes/company_header.html' with document_title="Policy Document / Certificate" %}
+
+    <div class="section">
+        <h2>Client Details</h2>
+        <div class="grid">
+            <div><span class="field-label">Full Name:</span> {{ client.name }}</div>
+            <div><span class="field-label">Phone:</span> {{ client.phone }}</div>
+            {% if client.address %}
+                <div><span class="field-label">Address:</span> {{ client.address }}</div>
+            {% endif %}
+            <div>
+                <span class="field-label">Sales Agent:</span>
+                {% if client.agent %}{{ client.agent.name }}{% else %}No Agent{% endif %}
+            </div>
+            <div>
+                <span class="field-label">Client/Payment Group:</span>
+                {% if client.group %}{{ client.group.name }}{% else %}No Group{% endif %}
+            </div>
+            <div><span class="field-label">Monthly Premium:</span> {{ client.monthly_premium }}</div>
+            <div>
+                <span class="field-label">Policy Start Date:</span>
+                {% if client.policy_start_date %}{{ client.policy_start_date }}{% else %}Not set{% endif %}
+            </div>
+            <div>
+                <span class="field-label">Policy Status:</span>
+                <span class="status-badge {{ client.policy_status_badge_class }}">{{ client.policy_status }}</span>
+            </div>
+            {% if client.manual_status %}
+                <div><span class="field-label">Manual Status:</span> {{ client.manual_status }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Policy Type / Product</h2>
+        {% if client.policy_type %}
+            <div class="grid">
+                <div><span class="field-label">Plan:</span> {{ client.policy_type.plan_group }}</div>
+                <div><span class="field-label">Product:</span> {{ client.policy_type.name }}</div>
+                <div><span class="field-label">Casket:</span> {{ client.policy_type.casket_type }}</div>
+                <div><span class="field-label">Coffin/Casket Description:</span> {{ client.policy_type.casket_type }}</div>
+                <div>
+                    <span class="field-label">Mourners Bus:</span>
+                    {% if client.policy_type.includes_mourners_bus %}Yes{% else %}No{% endif %}
+                </div>
+                <div><span class="field-label">Transport Benefit:</span> {% if client.policy_type.transport_benefit %}{{ client.policy_type.transport_benefit }}{% else %}-{% endif %}</div>
+                <div><span class="field-label">Food Allowance:</span> {{ client.policy_type.food_allowance }}</div>
+                <div><span class="field-label">Grocery Allowance:</span> {{ client.policy_type.grocery_allowance }}</div>
+                <div><span class="field-label">Sum Assured:</span> {{ client.policy_type.sum_assured }}</div>
+                <div><span class="field-label">Waiting Period Days:</span> {{ client.policy_type.waiting_period_days }}</div>
+                <div><span class="field-label">Maximum Dependents:</span> {{ client.policy_type.max_dependents }}</div>
+            </div>
+            {% if client.policy_type.service_package %}
+                <p><span class="field-label">Service Package:</span> {{ client.policy_type.service_package }}</p>
+            {% endif %}
+            {% if client.policy_type.notes %}
+                <p><span class="field-label">Benefit Notes:</span> {{ client.policy_type.notes }}</p>
+            {% endif %}
+        {% else %}
+            <p>No policy type selected.</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Covered Members / Dependents</h2>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Relationship</th>
+                <th>Date of Birth</th>
+                <th>Served</th>
+                <th>Date Served</th>
+            </tr>
+            {% for member in members %}
+            <tr>
+                <td>{{ member.full_name }}</td>
+                <td>{{ member.relationship }}</td>
+                <td>{% if member.date_of_birth %}{{ member.date_of_birth }}{% else %}-{% endif %}</td>
+                <td>{% if member.served %}Yes{% else %}No{% endif %}</td>
+                <td>{% if member.date_served %}{{ member.date_served }}{% else %}-{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No covered members or dependents recorded.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% if company_profile.footer_note %}
+        <div class="document-footer-note">{{ company_profile.footer_note }}</div>
+    {% endif %}
+
+    <div class="signature">
+        <div class="signature-line">Company Representative</div>
+        <div class="signature-line">Client Signature</div>
+    </div>
+</div>
+
+</body>
+</html>

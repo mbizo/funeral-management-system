@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Bulk Premium Payments</h1>
+    <p><strong>Client Group:</strong> {{ group.name }}</p>
+    <p><strong>Expected Total:</strong> {{ expected_total }}</p>
+    <p><strong>Selected/Recorded Total:</strong> <span id="selected-total">{{ default_selected_total }}</span></p>
+    <p><strong>Variance:</strong> <span id="variance-total">0.00</span></p>
+
+    <form method="GET">
+        <label>Payment Month:</label>
+        <input type="number" name="month_number" min="1" max="12" value="{{ month_number }}" style="width: 90px;">
+
+        <label>Payment Year:</label>
+        <input type="number" name="payment_year" value="{{ payment_year }}" style="width: 100px;">
+
+        <button type="submit">Load Month</button>
+        <a href="{% url 'client_group_detail' group.id %}">Back to Group</a>
+    </form>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="month_number" value="{{ month_number }}">
+    <input type="hidden" name="payment_year" value="{{ payment_year }}">
+
+    <div class="card">
+        <h3>Batch Information</h3>
+
+        <label>Total Amount Received:</label><br>
+        <input id="total-amount-received" type="number" step="0.01" min="0" name="total_amount_received" value="{{ default_selected_total }}"><br><br>
+
+        <label>Reference Number:</label><br>
+        <input type="text" name="reference_number"><br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes" rows="3" style="width: 100%;"></textarea>
+    </div>
+
+    <table>
+        <tr>
+            <th>Record</th>
+            <th>Client</th>
+            <th>Phone</th>
+            <th>Monthly Premium</th>
+            <th>Amount Paid</th>
+            <th>Status</th>
+        </tr>
+
+        {% for item in client_data %}
+        <tr>
+            <td>
+                {% if item.existing_payment %}
+                    Already recorded
+                {% else %}
+                    <input
+                        type="checkbox"
+                        name="record_client"
+                        value="{{ item.client.id }}"
+                        class="record-client"
+                        data-amount-input="amount-{{ item.client.id }}"
+                        checked
+                    >
+                {% endif %}
+            </td>
+            <td>{{ item.client.name }}</td>
+            <td>{{ item.client.phone }}</td>
+            <td>{{ item.client.monthly_premium }}</td>
+            <td>
+                <input
+                    id="amount-{{ item.client.id }}"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="amount_{{ item.client.id }}"
+                    value="{{ item.client.monthly_premium }}"
+                    {% if item.existing_payment %}disabled{% endif %}
+                >
+            </td>
+            <td>
+                {% if item.existing_payment %}
+                    PaymentID: PAY-{{ item.existing_payment.id|stringformat:"06d" }}
+                {% else %}
+                    Ready
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No clients in this group yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <button type="submit">Save Bulk Payments</button>
+</form>
+
+<script>
+    function updateSelectedTotal() {
+        var total = 0;
+        var checkboxes = document.querySelectorAll('.record-client');
+        var amountReceived = parseFloat(document.getElementById('total-amount-received').value || '0');
+
+        checkboxes.forEach(function (checkbox) {
+            var input = document.getElementById(checkbox.dataset.amountInput);
+            var amount = parseFloat(input.value || '0');
+
+            if (checkbox.checked && !isNaN(amount)) {
+                total += amount;
+            }
+        });
+
+        document.getElementById('selected-total').textContent = total.toFixed(2);
+        if (isNaN(amountReceived)) {
+            amountReceived = 0;
+        }
+        document.getElementById('variance-total').textContent = (amountReceived - total).toFixed(2);
+    }
+
+    document.querySelectorAll('.record-client').forEach(function (checkbox) {
+        checkbox.addEventListener('change', updateSelectedTotal);
+    });
+
+    document.querySelectorAll('input[type="number"][name^="amount_"]').forEach(function (input) {
+        input.addEventListener('input', updateSelectedTotal);
+    });
+
+    document.getElementById('total-amount-received').addEventListener('input', updateSelectedTotal);
+
+    updateSelectedTotal();
+</script>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Edit Client</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Sales Agent:</label><br>
+    <select name="agent">
+        <option value="">-- No Agent --</option>
+
+        {% for agent in agents %}
+            <option value="{{ agent.id }}" {% if client.agent and client.agent.id == agent.id %}selected{% endif %}>
+                {{ agent.name }}
+            </option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Client Group:</label><br>
+    <select name="group" required>
+        <option value="">-- Select Group --</option>
+        {% for group in groups %}
+            <option value="{{ group.id }}" {% if client.group and client.group.id == group.id %}selected{% endif %}>
+                {{ group.name }} ({{ group.group_type }})
+            </option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Policy Type:</label><br>
+    <select name="policy_type">
+        <option value="">-- Select Policy --</option>
+        {% for policy in policy_types %}
+            <option value="{{ policy.id }}" {% if client.policy_type and client.policy_type.id == policy.id %}selected{% endif %}>
+                {{ policy.plan_group }} - {{ policy.name }}
+            </option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Policy Change Effective Date:</label><br>
+    <input type="date" name="policy_change_effective_date"><br><br>
+
+    <label>Policy Change Reason / Notes:</label><br>
+    <textarea name="policy_change_reason"></textarea><br><br>
+
+    <label>Name:</label><br>
+    <input type="text" name="name" value="{{ client.name }}"><br><br>
+
+    <label>ID Number:</label><br>
+    <input type="text" name="id_number" value="{{ client.id_number }}"><br><br>
+
+    <label>Phone:</label><br>
+    <input type="text" name="phone" value="{{ client.phone }}"><br><br>
+
+    <label>Address:</label><br>
+    <textarea name="address">{{ client.address }}</textarea><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" name="email" value="{{ client.email }}"><br><br>
+
+    <button type="submit">Update Client</button>
+</form>
+
+<br>
+<a href="/clients/">Back to Clients</a>
+
+{% endblock %}

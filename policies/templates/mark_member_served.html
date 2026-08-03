@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>Mark Member as Served</h1>
+
+    <p><strong>Name:</strong> {{ member.full_name }}</p>
+    <p><strong>Relationship:</strong> {{ member.relationship }}</p>
+
+    {% if member.served %}
+        <p><span class="paid">Already served</span></p>
+        <p><strong>Date Served:</strong> {{ member.date_served }}</p>
+    {% endif %}
+
+    {% if eligibility_info %}
+        <p><strong>Claim Eligibility:</strong>
+            {% if eligibility_info.eligible %}
+                <span class="paid">Eligible</span>
+            {% else %}
+                <span class="unpaid">Not eligible</span>
+            {% endif %}
+        </p>
+        <p><strong>Reason:</strong> {{ eligibility_info.message }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="unpaid">{{ error }}</p>
+    {% endif %}
+
+    {% if eligibility_info.eligible %}
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Death Type:</label><br>
+            <select name="death_type">
+                <option value="Natural">Natural</option>
+                <option value="Accidental">Accidental</option>
+            </select>
+
+            <br><br>
+
+            <label>Date of Death:</label><br>
+            <input type="date" name="date_of_death" required>
+
+            <br><br>
+
+            <label>Service Date:</label><br>
+            <input type="date" name="service_date" required>
+
+            <br><br>
+
+            <label>Service Location:</label><br>
+            <input type="text" name="service_location" required>
+
+            <br><br>
+
+            <button type="submit">
+                Mark as Served
+            </button>
+        </form>
+    {% else %}
+        <p>This member cannot be marked served until the eligibility issue is resolved.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

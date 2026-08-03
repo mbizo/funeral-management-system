@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>{{ group.name }}</h1>
+    <p><strong>Type:</strong> {{ group.group_type }}</p>
+    <p><strong>Contact Person:</strong> {% if group.contact_person %}{{ group.contact_person }}{% else %}-{% endif %}</p>
+    <p><strong>Phone:</strong> {% if group.phone %}{{ group.phone }}{% else %}-{% endif %}</p>
+    {% if group.notes %}
+        <p><strong>Notes:</strong> {{ group.notes }}</p>
+    {% endif %}
+    <p><strong>Total Expected Monthly Premium:</strong> {{ total_expected_monthly_premium }}</p>
+
+    <a class="button" href="{% url 'client_group_update' group.id %}">Edit Group</a>
+    <a class="button" href="{% url 'client_group_bulk_payments' group.id %}">Record Bulk Payments</a>
+    <a class="button" href="{% url 'client_group_deduction_schedule_export_csv' group.id %}">Export Deduction Schedule CSV</a>
+    <a class="button" href="{% url 'bulk_payment_batch_list' %}">Bulk Payment Batches</a>
+    <a class="button" href="{% url 'client_group_list' %}">Back to Groups</a>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Monthly Premium</th>
+        <th>Policy Status</th>
+        <th>Latest Payment</th>
+        <th>Sales Agent</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for item in client_data %}
+    <tr>
+        <td>{{ item.client.name }}</td>
+        <td>{{ item.client.phone }}</td>
+        <td>{{ item.client.monthly_premium }}</td>
+        <td>
+            <span class="status-badge {{ item.client.policy_status_badge_class }}">
+                {{ item.status }}
+            </span>
+        </td>
+        <td>
+            {% if item.latest_payment %}
+                {{ item.latest_payment.payment_date }} - {{ item.latest_payment.amount }}
+            {% else %}
+                No payments yet
+            {% endif %}
+        </td>
+        <td>
+            {% if item.client.agent %}
+                {{ item.client.agent.name }}
+            {% else %}
+                No Agent
+            {% endif %}
+        </td>
+        <td>
+            <a href="{% url 'client_profile' item.client.id %}">Profile</a>
+            <a href="{% url 'client_update' item.client.id %}">Edit</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7">No clients in this group yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

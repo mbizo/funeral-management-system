@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>{{ company_name }}</title>
+    <link rel="icon" href="{% static 'policies/img/funeral-system-logo.svg' %}" type="image/svg+xml">
+
+    <style>
+        :root {
+            --page-bg: #ffffff;
+            --text-teal: #008080;
+            --text-teal-dark: #006666;
+            --teal-soft: #e6f7f7;
+            --border: #d7e5e5;
+        }
+
+        html {
+            background: var(--page-bg);
+            color-scheme: light;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-teal);
+        }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: var(--page-bg);
+            color: var(--text-teal);
+            position: fixed;
+            padding: 20px;
+            border-right: 1px solid var(--border);
+            box-shadow: 1px 0 4px rgba(0,0,0,0.06);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo {
+            width: 70px;
+            height: 70px;
+            flex: 0 0 auto;
+        }
+
+        .brand-title {
+            color: var(--text-teal);
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            color: var(--text-teal-dark);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            color: var(--text-teal);
+            text-decoration: none;
+            margin: 12px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .sidebar a:hover {
+            background: var(--teal-soft);
+            color: var(--text-teal-dark);
+        }
+
+        .sidebar form {
+            margin: 12px 0;
+        }
+
+        .sidebar button {
+            width: 100%;
+            background: transparent;
+            border: 0;
+            color: var(--text-teal);
+            text-align: left;
+            font: inherit;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .sidebar button:hover {
+            background: var(--teal-soft);
+            color: var(--text-teal-dark);
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 25px;
+            background: var(--page-bg);
+            color: var(--text-teal);
+        }
+
+        .card {
+            background: var(--page-bg);
+            color: var(--text-teal);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            background: var(--page-bg);
+            color: var(--text-teal);
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--teal-soft);
+            color: var(--text-teal);
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid var(--border);
+        }
+
+        a {
+            color: var(--text-teal);
+        }
+
+        a.button {
+            display: inline-block;
+            background: var(--text-teal);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            background: var(--page-bg);
+            color: var(--text-teal);
+            border: 1px solid var(--border);
+        }
+
+        .paid {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unpaid {
+            color: red;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-lapsed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-cancelled {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-waiting {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-submitted {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--page-bg);
+    color: var(--text-teal);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.stat-card h3 {
+    margin: 0;
+    color: var(--text-teal);
+    font-size: 16px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 12px 0 0;
+}
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-header h1 {
+            margin: 0 0 6px;
+        }
+
+        .dashboard-header p {
+            margin: 0;
+            color: var(--text-teal-dark);
+        }
+
+        .dashboard-logo {
+            max-height: 62px;
+            max-width: 150px;
+            object-fit: contain;
+        }
+
+        .company-document-header {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            background: var(--page-bg);
+            border-bottom: 2px solid var(--text-teal);
+            padding: 20px 0 18px;
+            margin-bottom: 22px;
+        }
+
+        .company-logo {
+            max-width: 96px;
+            max-height: 72px;
+            object-fit: contain;
+        }
+
+        .company-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .company-contact {
+            margin-top: 5px;
+            color: var(--text-teal-dark);
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .document-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .document-footer-note {
+            border-top: 1px solid var(--border);
+            margin-top: 26px;
+            padding-top: 12px;
+            color: var(--text-teal-dark);
+            font-size: 13px;
+        }
+
+        .signature {
+            margin-top: 56px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .signature-line {
+            border-top: 1px solid var(--text-teal);
+            padding-top: 8px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .sidebar,
+            .print-hide,
+            .print-btn,
+            .button {
+                display: none !important;
+            }
+
+            .content {
+                margin-left: 0;
+                padding: 0;
+            }
+
+            .card,
+            .stat-card {
+                box-shadow: none;
+                border: 0;
+                padding: 0;
+            }
+
+            table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="brand">
+        <img class="brand-logo" src="{% static 'policies/img/funeral-system-logo.svg' %}" alt="Funeral System logo">
+        <div>
+            <div class="brand-title">{{ company_name }}</div>
+            <div class="brand-subtitle">Management system</div>
+        </div>
+    </div>
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'demo_guide' %}">Demo Guide</a>
+        <a href="{% url 'client_list' %}">Clients</a>
+        <a href="{% url 'client_group_list' %}">Client Groups</a>
+        <a href="{% url 'premium_payment_list' %}">Premium Payments</a>
+        <a href="{% url 'bulk_payment_batch_list' %}">Bulk Payment Batches</a>
+        <a href="{% url 'agent_commission_list' %}">Agent Commissions</a>
+        <a href="{% url 'funeralcase_list' %}">Funeral Cases</a>
+        <a href="{% url 'premium_payment_report' %}">Premium Report</a>
+        <a href="{% url 'arrears_report' %}">Arrears Report</a>
+        <a href="{% url 'monthly_defaulters_report' %}">Monthly Defaulters</a>
+        <a href="{% url 'payment_reminders_report' %}">Payment Reminders</a>
+        <a href="{% url 'funeralcase_report' %}">Claims Report</a>
+        <a href="{% url 'claim_cost_report' %}">Claim Costs</a>
+        <a href="{% url 'management_summary_report' %}">Management Summary</a>
+        <a href="{% url 'client_status_report' %}">Status Report</a>
+        {% if user.is_staff %}
+            <a href="{% url 'backup_data' %}">Backup Data</a>
+        {% endif %}
+        <a href="/admin/">Admin</a>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout {{ user.username }}</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Login</a>
+    {% endif %}
+</div>
+
+<div class="content">
+    {% if messages %}
+        <div class="card">
+            {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+</div>
+
+</body>
+</html>

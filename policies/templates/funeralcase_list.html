@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Funeral Cases / Claims</h1>
+    <a class="button" href="/cases/new/">Add New Case</a>
+</div>
+
+<div class="card">
+    <form method="GET">
+        <label>Search:</label>
+        <input type="text" name="search" placeholder="Client name" value="{{ search }}">
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Month:</label>
+        <select name="month">
+            <option value="">All Months</option>
+            <option value="1" {% if month == "1" %}selected{% endif %}>January</option>
+            <option value="2" {% if month == "2" %}selected{% endif %}>February</option>
+            <option value="3" {% if month == "3" %}selected{% endif %}>March</option>
+            <option value="4" {% if month == "4" %}selected{% endif %}>April</option>
+            <option value="5" {% if month == "5" %}selected{% endif %}>May</option>
+            <option value="6" {% if month == "6" %}selected{% endif %}>June</option>
+            <option value="7" {% if month == "7" %}selected{% endif %}>July</option>
+            <option value="8" {% if month == "8" %}selected{% endif %}>August</option>
+            <option value="9" {% if month == "9" %}selected{% endif %}>September</option>
+            <option value="10" {% if month == "10" %}selected{% endif %}>October</option>
+            <option value="11" {% if month == "11" %}selected{% endif %}>November</option>
+            <option value="12" {% if month == "12" %}selected{% endif %}>December</option>
+        </select>
+
+        <label>Year:</label>
+        <input type="number" name="year" value="{{ year }}" placeholder="2026" style="width: 90px;">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'funeralcase_list' %}">Clear</a>
+    </form>
+</div>
+
+<table>
+    <tr>
+        <th>Client</th>
+        <th>Person Served / Deceased</th>
+        <th>Case Date</th>
+        <th>Claim Status</th>
+        <th>Policy Status</th>
+        <th>Policy Eligibility</th>
+        <th>Eligibility / Notes</th>
+        <th>Action</th>
+    </tr>
+
+    {% for item in case_data %}
+    <tr>
+        <td>{{ item.case.client.name }}</td>
+        <td>{{ item.case.deceased_name }}</td>
+        <td>{% if item.case.service_date %}{{ item.case.service_date }}{% else %}Not scheduled{% endif %}</td>
+        <td>
+            <span class="status-badge {{ item.case.status_badge_class }}">
+                {{ item.status }}
+            </span>
+        </td>
+        <td>
+            <span class="status-badge {{ item.case.client.policy_status_badge_class }}">
+                {{ item.case.client.policy_status }}
+            </span>
+        </td>
+        <td>
+            {% if item.eligibility_info.eligible %}
+                <span class="paid">Eligible</span>
+            {% else %}
+                <span class="unpaid">Not eligible</span>
+            {% endif %}
+        </td>
+        <td>
+            <strong>{{ item.eligibility_info.message }}</strong>
+            {% if item.case.rejection_reason %}
+                <br>Rejected: {{ item.case.rejection_reason }}
+            {% endif %}
+            {% if item.case.notes %}
+                <br>{{ item.case.notes }}
+            {% endif %}
+        </td>
+        <td><a href="{% url 'funeralcase_detail' item.case.id %}">Review</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="8">No funeral cases recorded.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

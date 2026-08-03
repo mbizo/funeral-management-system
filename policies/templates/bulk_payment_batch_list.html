@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    {% include 'includes/company_header.html' with document_title="Bulk Payment Batch Report" %}
+    <button class="print-btn" onclick="window.print()">Print Report</button>
+    <form class="print-hide" method="GET">
+        <label>Client Group:</label>
+        <select name="group">
+            <option value="">All Groups</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if group_id == group.id|stringformat:"s" %}selected{% endif %}>
+                    {{ group.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Month:</label>
+        <select name="month">
+            <option value="">All Months</option>
+            <option value="1" {% if month == "1" %}selected{% endif %}>January</option>
+            <option value="2" {% if month == "2" %}selected{% endif %}>February</option>
+            <option value="3" {% if month == "3" %}selected{% endif %}>March</option>
+            <option value="4" {% if month == "4" %}selected{% endif %}>April</option>
+            <option value="5" {% if month == "5" %}selected{% endif %}>May</option>
+            <option value="6" {% if month == "6" %}selected{% endif %}>June</option>
+            <option value="7" {% if month == "7" %}selected{% endif %}>July</option>
+            <option value="8" {% if month == "8" %}selected{% endif %}>August</option>
+            <option value="9" {% if month == "9" %}selected{% endif %}>September</option>
+            <option value="10" {% if month == "10" %}selected{% endif %}>October</option>
+            <option value="11" {% if month == "11" %}selected{% endif %}>November</option>
+            <option value="12" {% if month == "12" %}selected{% endif %}>December</option>
+        </select>
+
+        <label>Year:</label>
+        <input type="number" name="year" value="{{ year }}" placeholder="2026" style="width: 90px;">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'bulk_payment_batch_list' %}">Clear</a>
+    </form>
+    <br>
+    <a class="button print-hide" href="{% url 'bulk_payment_batch_export_csv' %}?{{ export_query }}">Export CSV</a>
+    <a class="button print-hide" href="{% url 'client_group_list' %}">Client Groups</a>
+</div>
+
+<table>
+    <tr>
+        <th>Group</th>
+        <th>Month/Year</th>
+        <th>Amount Received</th>
+        <th>Amount Allocated</th>
+        <th>Variance</th>
+        <th>Reference Number</th>
+        <th>Date Received</th>
+        <th>Action</th>
+    </tr>
+
+    {% for item in batch_data %}
+    <tr>
+        <td>{{ item.batch.client_group.name }}</td>
+        <td>{{ item.batch.payment_month }}/{{ item.batch.payment_year }}</td>
+        <td>{{ item.batch.total_amount_received }}</td>
+        <td>{{ item.amount_allocated }}</td>
+        <td>{{ item.variance }}</td>
+        <td>{% if item.batch.reference_number %}{{ item.batch.reference_number }}{% else %}-{% endif %}</td>
+        <td>{{ item.batch.payment_date }}</td>
+        <td>
+            <a href="{% url 'bulk_payment_batch_detail' item.batch.id %}">View</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="8">No bulk payment batches found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% include 'includes/document_footer.html' %}
+
+{% endblock %}

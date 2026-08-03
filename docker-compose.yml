@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: funeral_system
+      POSTGRES_USER: funeral_system
+      POSTGRES_PASSWORD: funeral_system
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U funeral_system -d funeral_system"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn funeral_system.wsgi:application --bind 0.0.0.0:8000 --access-logfile -"
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: "replace-this-for-local-compose-only"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000"
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SECURE_HSTS_SECONDS: "0"
+      DJANGO_DATABASE_SSL_REQUIRE: "False"
+      DATABASE_URL: "postgresql://funeral_system:funeral_system@db:5432/funeral_system"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

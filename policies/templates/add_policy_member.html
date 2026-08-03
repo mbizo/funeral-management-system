@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Add Covered Member</h1>
+
+    <p><strong>Client:</strong> {{ client.name }}</p>
+    <p><strong>Dependents Used:</strong> {{ member_limit.used }}</p>
+    <p><strong>Maximum Dependents Allowed:</strong> {% if member_limit.maximum != None %}{{ member_limit.maximum }}{% else %}Not set{% endif %}</p>
+    <p><strong>Remaining Dependents:</strong> {% if member_limit.remaining != None %}{{ member_limit.remaining }}{% else %}Not set{% endif %}</p>
+    {% if member_limit.limit_reached %}
+        <p><span class="unpaid">This policy allows a maximum of {{ member_limit.maximum }} dependents.</span></p>
+    {% endif %}
+
+    {% if error %}
+    <p class="unpaid">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Full Name:</label><br>
+        <input type="text" name="full_name" required>
+
+        <br><br>
+
+        <label>Relationship:</label><br>
+
+        <select name="relationship">
+            <option value="Spouse">Spouse</option>
+            <option value="Child">Child</option>
+            <option value="Dependent">Dependent</option>
+        </select>
+
+        <br><br>
+
+        <label>Date of Birth:</label><br>
+        <input type="date" name="date_of_birth">
+
+        <br><br>
+
+        <button type="submit">Save Member</button>
+    </form>
+</div>
+
+{% endblock %}
