@@ -39,7 +39,11 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False.')
 
-ALLOWED_HOSTS = split_csv(os.environ.get('DJANGO_ALLOWED_HOSTS', ''))
+ALLOWED_HOSTS = [
+    "web-production-4d9fc7.up.railway.app",
+    "localhost",
+    "127.0.0.1",
+]
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
 if RENDER_EXTERNAL_HOSTNAME:
