@@ -1,5 +1,7 @@
 from datetime import date
 
+from django.db.utils import OperationalError, ProgrammingError
+
 from .models import CompanyProfile
 
 
@@ -7,7 +9,11 @@ DEFAULT_COMPANY_NAME = "Funeral Management System"
 
 
 def company_profile(request):
-    profile = CompanyProfile.objects.order_by("id").first()
+    try:
+        profile = CompanyProfile.objects.order_by("id").first()
+    except (ProgrammingError, OperationalError):
+        profile = None
+
     logo_url = ""
 
     if profile and profile.logo:
